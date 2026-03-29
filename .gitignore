@@ -1,0 +1,13 @@
+# User environments
+venv/
+.env
+
+# AI Agent Context
+.agents/
+.agent/
+_agents/
+_agent/
+
+# Python caching
+__pycache__/
+*.pyc

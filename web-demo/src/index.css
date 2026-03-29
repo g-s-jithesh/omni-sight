@@ -1,0 +1,212 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono&display=swap');
+
+:root {
+  --primary: #99f7ff;
+  --primary-container: #00f1fe;
+  --primary-dim: #00e2ee;
+  
+  --background: #0a0e17;
+  --surface-dim: #0a0e17;
+  --surface-variant: rgba(32, 38, 51, 0.6);
+  --surface-container-low: #0f131d;
+  --surface-container-high: #1a1f2c;
+  --surface-container-lowest: #000000;
+  
+  --on-background: #ebedfb;
+  --on-primary: #005f64;
+  --outline-variant: rgba(68, 72, 82, 0.15); /* Ghost border */
+  
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--background);
+  color: var(--on-background);
+  font-family: var(--font-body);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.demo-container {
+  display: flex;
+  width: 95vw;
+  height: 90vh;
+  gap: 20px;
+}
+
+.main-screen {
+  flex: 3;
+  background-color: var(--surface-container-low);
+  border-radius: 12px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--outline-variant);
+  box-shadow: 0 4px 60px rgba(0, 241, 254, 0.05);
+}
+
+/* Simulated Code Editor Editor */
+.editor-header {
+  background-color: var(--surface-container-high);
+  padding: 12px 20px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  border-bottom: 1px solid var(--outline-variant);
+}
+
+.dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background-color: var(--outline-variant);
+}
+.dot:nth-child(1) { background-color: #ff5f56; }
+.dot:nth-child(2) { background-color: #ffbd2e; }
+.dot:nth-child(3) { background-color: #27c93f; }
+
+.editor-content {
+  flex: 1;
+  padding: 24px;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: #a7abb7;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  background-color: var(--surface-container-lowest);
+}
+
+.error-text {
+  color: #ff716c;
+  display: block;
+  margin-top: 10px;
+  animation: flash 1s ease-in-out;
+}
+
+@keyframes flash {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+/* Analytics Sidebar */
+.analytics-panel {
+  flex: 1;
+  background-color: var(--surface-container-low);
+  border-radius: 12px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  border: 1px solid var(--outline-variant);
+}
+
+.analytics-header {
+  color: var(--primary);
+  font-size: 1.5rem;
+  margin-bottom: 20px;
+}
+
+.metric-card {
+  background-color: var(--surface-container-high);
+  padding: 20px;
+  border-radius: 8px;
+  border: 1px solid var(--outline-variant);
+}
+
+.metric-label {
+  font-size: 0.875rem;
+  color: #a7abb7;
+  margin-bottom: 8px;
+}
+
+.metric-value {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  color: var(--primary-container);
+}
+
+.metric-pulse {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  background-color: var(--primary);
+  border-radius: 50%;
+  box-shadow: 0 0 10px var(--primary);
+  margin-right: 8px;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0% { opacity: 1; box-shadow: 0 0 10px var(--primary); }
+  50% { opacity: 0.4; box-shadow: 0 0 2px var(--primary); }
+  100% { opacity: 1; box-shadow: 0 0 10px var(--primary); }
+}
+
+/* Glassmorphism AI Pill */
+.ai-pill {
+  position: absolute;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: var(--surface-variant);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  padding: 16px 32px;
+  border-radius: 30px;
+  color: var(--primary);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.1rem;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid rgba(0, 241, 254, 0.3);
+  box-shadow: 0 10px 40px rgba(0, 241, 254, 0.15);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+
+.ai-pill.visible {
+  opacity: 1;
+}
+
+.ai-pill-icon {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 2;
+}
+
+/* Button */
+.btn-simulate {
+  background: linear-gradient(135deg, var(--primary), var(--primary-dim));
+  color: var(--on-primary);
+  border: none;
+  padding: 12px 24px;
+  border-radius: 6px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: auto;
+  transition: transform 0.2s;
+}
+
+.btn-simulate:hover {
+  transform: translateY(-2px);
+}
