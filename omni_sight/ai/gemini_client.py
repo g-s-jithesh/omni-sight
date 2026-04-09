@@ -17,10 +17,9 @@ class GeminiClient:
             self.model = genai.GenerativeModel('gemini-2.5-flash')
             logger.info("Gemini 2.5 Flash initialized successfully.")
 
-    def async_analyze_frame(self, frame_bgr, callback):
+    def async_analyze_frame(self, frame_bgr, ocr_text, context_history, callback):
         """
-        Sends frame to Gemini. Uses a callback to prevent UI freezing.
-        In a real scenario, this runs in a thread pool.
+        Sends frame to Gemini along with OCR extractions and temporal memory.
         """
         if not self.api_key:
             # Mock mode
@@ -39,12 +38,23 @@ class GeminiClient:
                 {"mime_type": "image/jpeg", "data": image_data}
             ]
             
-            prompt = """
+            # Format context history
+            history_str = "\n".join([f"- Previous State: {h}" for h in context_history]) if context_history else "No previous history."
+            
+            prompt = f"""
             You are Omni-Sight, an expert desktop copilot.
-            Analyze this screenshot of the user's screen.
-            If they are writing code and there's an error/traceback, explain it concisely in 1 sentence.
-            If they are playing a game like Genshin Impact and in combat, offer a quick 1-sentence tip.
-            Otherwise, just give a very brief 1-sentence observation of what's happening.
+            Analyze this screenshot of the user's screen. 
+            
+            [Context History (Temporal Sliding Window)]
+            {history_str}
+            
+            [Local OCR Extraction Data]
+            {ocr_text if ocr_text else "No text extracted."}
+            
+            Instructions:
+            - If they are writing code and there's an error/traceback (refer to OCR text), explain it concisely in 1 sentence.
+            - If they are playing a game like Genshin Impact and in combat, offer a quick 1-sentence tip.
+            - Otherwise, just give a very brief 1-sentence observation of what changed compared to the 'Previous States' above.
             Keep it under 20 words.
             """
             

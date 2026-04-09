@@ -10,6 +10,7 @@ from omni_sight.config import Config
 from omni_sight.capture.screencap import ScreenCaptureEngine
 from omni_sight.analyzer.vcd_engine import VisualChangeDetector
 from omni_sight.analyzer.debouncer import RateLimiter
+from omni_sight.analyzer.ocr_engine import OCREngine
 from omni_sight.ai.gemini_client import GeminiClient
 from omni_sight.ui.overlay import TransparentOverlay
 
@@ -24,11 +25,15 @@ class OmniSightApp:
         
         self.engine = ScreenCaptureEngine(fps=Config.FPS_TARGET)
         self.detector = VisualChangeDetector()
+        self.ocr_engine = OCREngine()
         self.rate_limiter = RateLimiter()
         self.ai_client = GeminiClient()
         
         self.executor = ThreadPoolExecutor(max_workers=3)
         self.running = True
+        
+        # Temporal Sliding Window (Phase 14)
+        self.history = []
         
     def start(self):
         # Ensure smooth application shutdown
@@ -57,8 +62,20 @@ class OmniSightApp:
                         logger.info("Meaningful shift detected. Rate limit cleared. Querying Multimodal AI...")
                         self.overlay.signals.update_text.emit("Analyzing visual paradigm shift...")
                         
+                        # Phase 13: Local OCR Augmentation
+                        ocr_text = self.ocr_engine.extract_text(frame)
+                        
+                        # Fetch the last 3 events for temporal context
+                        context_history = list(self.history)[-3:]
+                        
                         # Dispatch expensive network IO to worker thread
-                        self.executor.submit(self.ai_client.async_analyze_frame, frame, self.on_ai_response)
+                        self.executor.submit(
+                            self.ai_client.async_analyze_frame, 
+                            frame, 
+                            ocr_text, 
+                            context_history, 
+                            self.on_ai_response
+                        )
                         
                 # Yield to OS dynamically 
                 time.sleep(self.engine.delay)
@@ -68,6 +85,12 @@ class OmniSightApp:
 
     def on_ai_response(self, text):
         logger.info(f"AI Responded: {text}")
+        
+        # Append to sliding memory (Phase 14)
+        self.history.append(text)
+        if len(self.history) > 10:
+            self.history.pop(0)
+            
         # Safely emit to the main thread UI
         self.overlay.signals.update_text.emit(text)
 

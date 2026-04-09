@@ -4,3 +4,5 @@ numpy
 PyQt6
 google-generativeai
 python-dotenv
+pytesseract
+pygetwindow
